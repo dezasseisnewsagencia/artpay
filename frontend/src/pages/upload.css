@@ -1,0 +1,81 @@
+/* LAYOUT GERAL */
+.upload-layout {
+  display: flex;
+  min-height: 100vh;
+  background-color: #0b0b0b;
+  color: #ffffff;
+}
+
+/* CONTEÚDO À DIREITA DO SIDEBAR */
+.upload-content {
+  flex: 1;
+  padding: 40px;
+  margin-left: 240px; /* largura do sidebar */
+}
+
+/* CARD CENTRAL */
+.upload-card {
+  max-width: 520px;
+  background-color: #161616;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.6);
+}
+
+/* TÍTULOS */
+.upload-card h1 {
+  color: #f5b400;
+  margin-bottom: 5px;
+}
+
+.subtitle {
+  font-size: 14px;
+  color: #aaa;
+  margin-bottom: 25px;
+}
+
+/* FORM */
+.upload-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-group {
+  margin-bottom: 18px;
+}
+
+.form-group label {
+  font-size: 13px;
+  margin-bottom: 6px;
+  display: block;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 10px 12px;
+  background-color: #222;
+  border: none;
+  border-radius: 6px;
+  color: #fff;
+  outline: none;
+}
+
+.form-group input::placeholder {
+  color: #777;
+}
+
+/* BOTÃO */
+.btn-primary {
+  margin-top: 10px;
+  padding: 12px;
+  background-color: #f5b400;
+  color: #000;
+  font-weight: bold;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.btn-primary:hover {
+  background-color: #d99c00;
+}

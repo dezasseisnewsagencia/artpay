@@ -1,0 +1,217 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+//////////////////////////////////////////////////////
+// USERS
+//////////////////////////////////////////////////////
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String
+  role      UserRole @default(LISTENER)
+  balance   Float    @default(0)
+  createdAt DateTime @default(now())
+
+  musics       Music[]
+  purchases    Purchase[]
+  withdrawals  Withdrawal[]
+  streams      Stream[]
+  transactions Transaction[]
+
+  beats Beat[]
+
+  beatLicensePurchases BeatLicensePurchase[]
+}
+
+//////////////////////////////////////////////////////
+// MUSIC
+//////////////////////////////////////////////////////
+
+model Music {
+  id         Int      @id @default(autoincrement())
+  title      String
+  fileUrl    String
+  coverUrl   String?
+  price      Float
+  categoryId Int
+  userId     Int
+  createdAt  DateTime @default(now())
+
+  category Category @relation(fields: [categoryId], references: [id])
+  artist   User     @relation(fields: [userId], references: [id])
+
+  purchases        Purchase[]
+  streams          Stream[]
+  streamingRevenue StreamingRevenue[]
+}
+
+//////////////////////////////////////////////////////
+// CATEGORY
+//////////////////////////////////////////////////////
+
+model Category {
+  id     Int     @id @default(autoincrement())
+  name   String  @unique
+  musics Music[]
+}
+
+//////////////////////////////////////////////////////
+// PURCHASES (COMPRA DE MÚSICAS)
+//////////////////////////////////////////////////////
+
+model Purchase {
+  id             Int      @id @default(autoincrement())
+  userId         Int
+  musicId        Int
+  totalAmount    Float
+  artistAmount   Float
+  platformAmount Float
+  createdAt      DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id])
+  music Music @relation(fields: [musicId], references: [id])
+}
+
+//////////////////////////////////////////////////////
+// TRANSAÇÕES FINANCEIRAS
+//////////////////////////////////////////////////////
+
+model Transaction {
+  id        Int             @id @default(autoincrement())
+  userId    Int
+  type      TransactionType
+  amount    Float
+  reason    String
+  createdAt DateTime        @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+enum TransactionType {
+  CREDIT
+  DEBIT
+}
+
+//////////////////////////////////////////////////////
+// LEVANTAMENTOS
+//////////////////////////////////////////////////////
+
+model Withdrawal {
+  id        Int            @id @default(autoincrement())
+  userId    Int
+  amount    Float
+  status    WithdrawStatus @default(PENDING)
+  createdAt DateTime       @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+enum WithdrawStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+//////////////////////////////////////////////////////
+// STREAMING
+//////////////////////////////////////////////////////
+
+model Stream {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  musicId   Int
+  createdAt DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id])
+  music Music @relation(fields: [musicId], references: [id])
+}
+
+//////////////////////////////////////////////////////
+// RECEITA DE STREAMING
+//////////////////////////////////////////////////////
+
+model StreamingRevenue {
+  id        Int      @id @default(autoincrement())
+  musicId   Int
+  amount    Float
+  createdAt DateTime @default(now())
+
+  music Music @relation(fields: [musicId], references: [id])
+}
+
+//////////////////////////////////////////////////////
+// BEAT
+//////////////////////////////////////////////////////
+
+model Beat {
+  id    Int     @id @default(autoincrement())
+  title String
+  bpm   Int
+  genre String?
+
+  fileUrl  String
+  coverUrl String?
+
+  userId    Int
+  createdAt DateTime @default(now())
+
+  producer User @relation(fields: [userId], references: [id])
+
+  licenses         BeatLicense[]
+  licensePurchases BeatLicensePurchase[]
+}
+
+//////////////////////////////////////////////////////
+// BEAT LICENSE
+//////////////////////////////////////////////////////
+
+model BeatLicense {
+  id            Int     @id @default(autoincrement())
+  beatId        Int
+  name          String
+  price         Float
+  maxStreams    Int?
+  commercialUse Boolean @default(false)
+  exclusive     Boolean @default(false)
+
+  beat Beat @relation(fields: [beatId], references: [id])
+
+  purchases BeatLicensePurchase[]
+}
+
+//////////////////////////////////////////////////////
+// BEAT LICENSE PURCHASE (COMPRA DE LICENÇA DE BEAT)
+//////////////////////////////////////////////////////
+
+model BeatLicensePurchase {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  licenseId Int
+  beatId    Int
+  amount    Float
+  createdAt DateTime @default(now())
+
+  user    User        @relation(fields: [userId], references: [id])
+  license BeatLicense @relation(fields: [licenseId], references: [id])
+  beat    Beat        @relation(fields: [beatId], references: [id])
+}
+
+//////////////////////////////////////////////////////
+// ROLES
+//////////////////////////////////////////////////////
+
+enum UserRole {
+  LISTENER
+  MUSICIAN
+  BEATMAKER
+  PRODUCER
+  ADMIN
+}
